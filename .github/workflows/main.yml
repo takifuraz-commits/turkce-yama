@@ -5,8 +5,15 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Setup Geode
-        uses: geode-sdk/setup-geode@v1
+      - name: Install Geode CLI and SDK
+        shell: pwsh
+        run: |
+          $cliRelease = Invoke-RestMethod -Uri "https://api.github.com/repos/geode-sdk/cli/releases/latest"
+          $zipUrl = ($cliRelease.assets | Where-Object { $_.name -like "*win*.zip" }).browser_download_url
+          Invoke-WebRequest -Uri $zipUrl -OutFile "geode-cli.zip"
+          Expand-Archive -Path "geode-cli.zip" -DestinationPath "$env:RUNNER_TEMP\geode-cli" -Force
+          "$env:RUNNER_TEMP\geode-cli" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & "$env:RUNNER_TEMP\geode-cli\geode.exe" sdk install latest
       - name: Build Mod
         working-directory: TurkceYama
         run: geode build
