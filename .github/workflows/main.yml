@@ -2,6 +2,16 @@ name: Build Geode Mod
 on: [push, workflow_dispatch]
 jobs:
   build:
-    uses: geode-sdk/build-geode-mod/.github/workflows/build.yml@v1
-    with:
-      mod-path: TurkceYama
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Geode
+        uses: geode-sdk/setup-geode@v1
+      - name: Build Mod
+        working-directory: TurkceYama
+        run: geode build
+      - name: Upload Mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: turkce-yama-geode
+          path: TurkceYama/build/*.geode
